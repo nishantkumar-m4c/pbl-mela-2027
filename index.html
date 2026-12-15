@@ -188,6 +188,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lb);box-
 .minibar .tr{height:8px;background:#E2ECF3;border-radius:4px;overflow:hidden;margin-top:3px}
 .minibar .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--lb),var(--green));border-radius:4px}
 .empty{text-align:center;color:var(--muted);padding:34px 12px}
+.cands{display:grid;gap:8px}
+.cand{display:block;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;cursor:pointer;transition:.15s}
+.cand:hover{border-color:var(--dull)}
+.cand[aria-pressed=true]{border-color:var(--green);background:#F0FBF6;box-shadow:0 0 0 2px var(--green) inset}
+.cand.manual{border-style:dashed;color:var(--db);font-weight:700;text-align:center}
+.cand-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--db);color:#fff}
+.tag.lite{background:var(--pale);color:var(--db)}
+.tag.ok{background:var(--green)}
+.cand-p{font-weight:800;font-size:15.5px;line-height:1.35}
+.picked{border:1.5px solid var(--green);background:#F0FBF6;border-radius:14px;padding:12px 14px;margin-top:12px}
+.picked-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.picked dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}
+.picked dt{color:var(--muted);font-weight:600}
+.picked dd{margin:0;font-weight:700}
+.btn.small{min-height:38px;padding:7px 14px;font-size:14px}
+input[readonly]{background:#F1F5F8;color:var(--db)}
 .hidden{display:none!important}
 .foot{text-align:center;font-size:12px;color:var(--muted);margin:26px 0 0;line-height:1.6}
 </style>
@@ -279,21 +296,41 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lb);box-
 
       <div class="card">
         <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 006.2 21h11.6a2 2 0 001.7-2.5L14 9V3"/><path d="M7 15h10"/></svg></div>
-          <div><h2>3. प्रोजेक्ट का विवरण</h2><p>विषय और कक्षा चुनते ही उस कक्षा के प्रोजेक्ट दिखेंगे।</p></div></div>
-        <label>विषय <span class="req">*</span></label>
-        <div class="chips" id="subjectChips"></div>
-        <label>कक्षा <span class="req">*</span></label>
-        <div class="chips" id="classChips"></div>
-        <label for="project">प्रोजेक्ट का नाम <span class="req">*</span></label>
-        <select id="project" disabled><option value="">पहले विषय और कक्षा चुनें</option></select>
-        <div id="otherWrap" class="hidden"><label for="projectOther">प्रोजेक्ट का नाम लिखें <span class="req">*</span></label><input type="text" id="projectOther"></div>
-        <div class="grid2">
-          <div><label for="school">विद्यालय का नाम <span class="req">*</span></label><input type="text" id="school"></div>
-          <div><label for="udise">UDISE कोड <span class="req">*</span></label><input type="tel" id="udise" inputmode="numeric" maxlength="11" placeholder="11 अंक"></div>
-          <div><label for="student1">विद्यार्थी 1 का नाम <span class="req">*</span></label><input type="text" id="student1"></div>
-          <div><label for="student2">विद्यार्थी 2 का नाम</label><input type="text" id="student2"></div>
+          <div><h2>3. प्रोजेक्ट का विवरण</h2><p id="step3Hint">विषय और कक्षा चुनते ही उस कक्षा के प्रोजेक्ट दिखेंगे।</p></div></div>
+
+        <div id="candWrap" class="hidden">
+          <label id="candLabel">चयनित प्रोजेक्ट चुनें</label>
+          <div id="candList" class="cands"></div>
         </div>
-        <label for="teacher">मार्गदर्शक शिक्षक/शिक्षिका का नाम</label><input type="text" id="teacher">
+
+        <div id="pickedCard" class="picked hidden">
+          <div class="picked-h"><b>✓ चुना गया प्रोजेक्ट</b><button type="button" class="btn ghost small" id="changePick">बदलें</button></div>
+          <div id="pickedBody"></div>
+        </div>
+
+        <div id="manualWrap">
+          <label>विषय <span class="req">*</span></label>
+          <div class="chips" id="subjectChips"></div>
+          <label>कक्षा <span class="req">*</span></label>
+          <div class="chips" id="classChips"></div>
+          <label for="project">प्रोजेक्ट का नाम <span class="req">*</span></label>
+          <select id="project" disabled><option value="">पहले विषय और कक्षा चुनें</option></select>
+          <div id="otherWrap" class="hidden"><label for="projectOther">प्रोजेक्ट का नाम लिखें <span class="req">*</span></label><input type="text" id="projectOther"></div>
+          <div id="schoolPick" class="hidden">
+            <div class="grid2">
+              <div><label for="crc">संकुल (CRC) <span class="req">*</span></label><select id="crc"></select></div>
+              <div><label for="schoolSel">विद्यालय <span class="req">*</span></label><select id="schoolSel" disabled></select></div>
+            </div>
+            <div class="hint" id="schoolPickHint">संकुल चुनें, फिर विद्यालय। UDISE कोड अपने आप भर जाएगा।</div>
+          </div>
+          <div class="grid2">
+            <div><label for="school">विद्यालय का नाम <span class="req">*</span></label><input type="text" id="school"></div>
+            <div><label for="udise">UDISE कोड <span class="req">*</span></label><input type="tel" id="udise" inputmode="numeric" maxlength="11" placeholder="11 अंक"></div>
+            <div><label for="student1">विद्यार्थी 1 का नाम <span class="req">*</span></label><input type="text" id="student1"></div>
+            <div><label for="student2">विद्यार्थी 2 का नाम</label><input type="text" id="student2"></div>
+          </div>
+          <label for="teacher">मार्गदर्शक शिक्षक/शिक्षिका का नाम</label><input type="text" id="teacher">
+        </div>
       </div>
 
 
@@ -392,6 +429,17 @@ var DEMO = {
     p.ts = Date.now(); all.push(p); LS.set('demoScores', all);
     return {ok:true,total:sum(p.scores)};
   },
+  getCandidates:function(f){
+    var from = f.level === 'जिला' ? 'प्रखंड' : (f.level === 'राज्य' ? 'जिला' : '');
+    if (!from || !f.district) return {ok:true, rows:[]};
+    var seen = {}, rows = [];
+    DEMO.getResults({level:from, district:f.district}).rows.forEach(function(r){
+      var k = (from === 'प्रखंड' ? r.block : '') + '|' + r.subject; if (seen[k]) return; seen[k] = true;
+      rows.push({fromLevel:from, fromBlock:r.block, subject:r.subject, cls:r.cls, project:r.projectRaw, projectOther:r.projectOther,
+        school:r.school, udise:r.udise, student1:r.student1, student2:r.student2, teacher:r.teacher, avg:r.avg, n:r.n});
+    });
+    return {ok:true, rows:rows};
+  },
   getResults:function(f){
     var latest = {};
     LS.get('demoScores', []).forEach(function(p){
@@ -409,14 +457,14 @@ var DEMO = {
       var x = latest[k], p = x.p;
       var g = groups[x.key] || (groups[x.key] = {level:p.level,district:p.district,block:p.block,subject:p.subject,cls:p.cls,
         project:p.project==='अन्य'?p.projectOther:p.project,school:p.school,udise:p.udise,
-        students:[p.student1,p.student2].filter(Boolean).join(', '),teacher:p.teacher,totals:[],crit:[[],[],[],[],[],[],[]],evaluators:[]});
+        students:[p.student1,p.student2].filter(Boolean).join(', '),teacher:p.teacher,student1:p.student1,student2:p.student2,projectRaw:p.project,projectOther:p.projectOther,totals:[],crit:[[],[],[],[],[],[],[]],evaluators:[]});
       g.totals.push(sum(p.scores)); p.scores.forEach(function(s,i){ g.crit[i].push(s); }); g.evaluators.push(p.evaluator.name);
     });
     var avg = function(a){ return a.length ? Math.round(a.reduce(function(x,y){return x+y;},0)/a.length*10)/10 : 0; };
     var rows = Object.keys(groups).map(function(k){ var g=groups[k];
       return {level:g.level,district:g.district,block:g.block,subject:g.subject,cls:g.cls,project:g.project,school:g.school,udise:g.udise,
         students:g.students,teacher:g.teacher,avg:avg(g.totals),n:g.totals.length,min:Math.min.apply(null,g.totals),max:Math.max.apply(null,g.totals),
-        critAvg:g.crit.map(avg),evaluators:g.evaluators}; });
+        critAvg:g.crit.map(avg),evaluators:g.evaluators,student1:g.student1,student2:g.student2,projectRaw:g.projectRaw,projectOther:g.projectOther}; });
     rows.sort(function(a,b){ return b.avg-a.avg || b.critAvg[6]-a.critAvg[6] || b.critAvg[0]-a.critAvg[0]; });
     return {ok:true,rows:rows,updatedAt:new Date().toISOString()};
   }
@@ -472,7 +520,7 @@ function persist(){
 
 /* ---------- step 2: mela ---------- */
 function renderLevel(){
-  chipGroup($('levelChips'), LEVEL_OPTS, S.level, function(v){ S.level=v; if (v!=='प्रखंड') S.block=''; renderLevel(); renderBlocks(); persist(); });
+  chipGroup($('levelChips'), LEVEL_OPTS, S.level, function(v){ S.level=v; if (v!=='प्रखंड') S.block=''; resetStep3(); renderLevel(); renderBlocks(); persist(); renderStep3(); });
   $('blockWrap').classList.toggle('hidden', S.level !== 'प्रखंड');
   var lab = $('districtLabel'); lab.textContent = '';
   lab.appendChild(document.createTextNode(S.level === 'राज्य' ? 'प्रोजेक्ट किस जिले का है? ' : 'जिला '));
@@ -487,8 +535,8 @@ function renderBlocks(){
   $('block').disabled = !S.district;
   updateProgress();
 }
-$('district').addEventListener('change', function(){ S.district=this.value; S.block=''; renderBlocks(); persist(); });
-$('block').addEventListener('change', function(){ S.block=this.value; persist(); updateProgress(); });
+$('district').addEventListener('change', function(){ S.district=this.value; S.block=''; resetStep3(); renderBlocks(); persist(); renderStep3(); });
+$('block').addEventListener('change', function(){ S.block=this.value; SP.crc=''; SP.manual=false; clearSchool(); persist(); renderStep3(); updateProgress(); });
 
 /* ---------- step 3: project ---------- */
 function renderSubject(){
@@ -510,6 +558,165 @@ function renderProjects(){
 $('project').addEventListener('change', function(){ S.project=this.value; $('otherWrap').classList.toggle('hidden', S.project!=='अन्य'); updateProgress(); });
 ['udise','evMobile'].forEach(function(id){ $(id).addEventListener('input', function(){ this.value = this.value.replace(/\D/g,''); }); });
 ['school','udise','student1','projectOther'].forEach(function(id){ $(id).addEventListener('input', updateProgress); });
+
+/* ---------- step 3 helpers: school list (block mela) and pick-list of winners (district/state mela) ---------- */
+var SCHOOLS_BASE = 'https://nishantkumar-m4c.github.io/pbl-mela-2027/schools/';
+var schoolCache = {};
+var SP = {crc:'', manual:false};
+var CAND = {key:'', rows:[], picked:null, manual:false, err:false};
+function stepMode(){ return S.level === 'प्रखंड' ? 'block' : (S.level ? 'cand' : 'none'); }
+function clearSchool(){ ['school','udise'].forEach(function(id){ $(id).value=''; }); }
+function clearProjectFields(){
+  S.project=''; ['projectOther','school','udise','student1','student2','teacher'].forEach(function(id){ $(id).value=''; });
+}
+function resetStep3(){ CAND.picked=null; CAND.manual=false; SP.crc=''; SP.manual=false; clearProjectFields(); }
+function renderStep3(){
+  var mode = stepMode();
+  $('candWrap').classList.toggle('hidden', mode !== 'cand');
+  $('pickedCard').classList.toggle('hidden', !(mode === 'cand' && CAND.picked));
+  $('manualWrap').classList.toggle('hidden', mode === 'cand' && !CAND.manual);
+  $('schoolPick').classList.toggle('hidden', mode !== 'block');
+  $('step3Hint').textContent = mode === 'cand'
+    ? (S.level === 'जिला' ? 'प्रखंड स्तरीय मेले से चयनित प्रोजेक्ट में से चुनें। सारा विवरण अपने आप भर जाएगा।' : 'जिला स्तरीय मेले से चयनित प्रोजेक्ट में से चुनें। सारा विवरण अपने आप भर जाएगा।')
+    : 'विषय और कक्षा चुनते ही उस कक्षा के प्रोजेक्ट दिखेंगे।';
+  if (mode === 'cand') loadCandidates();
+  if (mode === 'block') loadSchools();
+  updateSchoolLock();
+  renderSubject(); renderProjects();
+}
+function updateSchoolLock(){
+  var lock = stepMode() === 'block' && !SP.manual;
+  ['school','udise'].forEach(function(id){
+    var e = $(id);
+    if (lock){ e.setAttribute('readonly',''); e.placeholder = 'ऊपर सूची से विद्यालय चुनें'; }
+    else { e.removeAttribute('readonly'); e.placeholder = id === 'udise' ? '11 अंक' : ''; }
+  });
+}
+function loadSchools(){
+  var crcSel = $('crc'), sSel = $('schoolSel');
+  if (!S.district || !S.block){
+    fillSelect(crcSel, [], 'पहले प्रखंड चुनें'); crcSel.disabled = true;
+    fillSelect(sSel, [], 'पहले संकुल चुनें'); sSel.disabled = true; return;
+  }
+  var idx = DISTRICTS.indexOf(S.district), data = schoolCache[idx];
+  if (!data){
+    fillSelect(crcSel, [], 'विद्यालय सूची लोड हो रही है…'); crcSel.disabled = true;
+    schoolCache[idx] = 'loading';
+    fetch(SCHOOLS_BASE + idx + '.json', {credentials:'omit'})
+      .then(function(r){ if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(d){ schoolCache[idx] = d; if (stepMode() === 'block') loadSchools(); },
+            function(){ delete schoolCache[idx]; if (stepMode() !== 'block') return;
+              fillSelect(crcSel, [], 'सूची लोड नहीं हुई'); crcSel.disabled = true;
+              $('schoolPickHint').textContent = 'विद्यालय सूची लोड नहीं हो पाई (नेटवर्क)। नीचे विद्यालय का नाम और UDISE स्वयं भरें।';
+              SP.manual = true; updateSchoolLock(); });
+    return;
+  }
+  if (data === 'loading') return;
+  var crcs = data[S.block] || [];
+  crcSel.textContent = '';
+  crcSel.appendChild(el('option', {value:''}, 'संकुल चुनें (' + crcs.length + ' संकुल)'));
+  crcs.forEach(function(c, i){ crcSel.appendChild(el('option', {value:String(i)}, c[0] + ' (' + c[1].length + ')')); });
+  crcSel.appendChild(el('option', {value:'manual'}, '✎ विद्यालय सूची में नहीं है'));
+  crcSel.disabled = false; crcSel.value = SP.crc;
+  $('schoolPickHint').textContent = 'संकुल चुनें, फिर विद्यालय। UDISE कोड अपने आप भर जाएगा।';
+  renderSchoolSel();
+}
+function renderSchoolSel(){
+  var sSel = $('schoolSel'), idx = DISTRICTS.indexOf(S.district), data = schoolCache[idx];
+  if (SP.crc === 'manual' || !SP.crc || !data || data === 'loading'){
+    fillSelect(sSel, [], SP.crc === 'manual' ? 'नीचे स्वयं भरें' : 'पहले संकुल चुनें'); sSel.disabled = true; return;
+  }
+  var list = ((data[S.block] || [])[Number(SP.crc)] || ['', []])[1];
+  sSel.textContent = '';
+  sSel.appendChild(el('option', {value:''}, 'विद्यालय चुनें (' + list.length + ')'));
+  list.forEach(function(s){ sSel.appendChild(el('option', {value:s[0]}, s[1] + ' · ' + s[0])); });
+  sSel.appendChild(el('option', {value:'manual'}, '✎ विद्यालय सूची में नहीं है'));
+  sSel.disabled = false;
+  sSel.value = (!SP.manual && $('udise').value && list.some(function(s){ return s[0] === $('udise').value; })) ? $('udise').value : (SP.manual ? 'manual' : '');
+}
+$('crc').addEventListener('change', function(){
+  SP.crc = this.value; SP.manual = this.value === 'manual'; clearSchool();
+  renderSchoolSel(); updateSchoolLock(); updateProgress();
+  if (SP.manual) $('school').focus();
+});
+$('schoolSel').addEventListener('change', function(){
+  var v = this.value, idx = DISTRICTS.indexOf(S.district), data = schoolCache[idx];
+  if (v === 'manual'){ SP.manual = true; clearSchool(); updateSchoolLock(); $('school').focus(); updateProgress(); return; }
+  SP.manual = false;
+  var list = ((data[S.block] || [])[Number(SP.crc)] || ['', []])[1];
+  var s = list.filter(function(x){ return x[0] === v; })[0];
+  $('school').value = s ? s[1] : ''; $('udise').value = s ? s[0] : '';
+  updateSchoolLock(); updateProgress();
+});
+
+function candKey(level, district, udise, project){ return [level, district, udise, project].join('|'); }
+function loadCandidates(){
+  if (!S.district){ CAND.key=''; CAND.rows=[]; renderCands('पहले जिला चुनें।'); return; }
+  var key = S.level + '|' + S.district;
+  if (CAND.key === key && !CAND.err){ renderCands(CAND.loading ? 'सूची लोड हो रही है…' : null); return; }
+  CAND.key = key; CAND.rows = []; CAND.err = false; CAND.loading = true;
+  renderCands('सूची लोड हो रही है…');
+  call('getCandidates', {level:S.level, district:S.district}).then(function(res){
+    if (CAND.key !== key) return; CAND.loading = false; CAND.rows = (res && res.rows) || []; renderCands();
+  }, function(){
+    if (CAND.key !== key) return; CAND.loading = false; CAND.err = true;
+    renderCands('सूची लोड नहीं हो पाई (नेटवर्क)। दोबारा कोशिश करने के लिए जिला फिर से चुनें, या नीचे विवरण स्वयं भरें।');
+  });
+}
+function renderCands(msg){
+  var box = $('candList'); box.textContent = '';
+  $('candLabel').textContent = S.level === 'जिला' ? 'प्रखंड स्तरीय मेलों से चयनित प्रोजेक्ट' : 'जिला स्तरीय मेले से चयनित प्रोजेक्ट';
+  if (msg) box.appendChild(el('div', {class:'hint'}, msg));
+  else if (!CAND.rows.length) box.appendChild(el('div', {class:'hint'}, S.level === 'जिला'
+      ? 'इस जिले के प्रखंड स्तरीय मेलों के अंक अभी इस पोर्टल में नहीं हैं। नीचे "सूची में नहीं" चुनकर विवरण भरें।'
+      : 'इस जिले के जिला स्तरीय मेले के अंक अभी इस पोर्टल में नहीं हैं। नीचे "सूची में नहीं" चुनकर विवरण भरें।'));
+  var done = LS.get('doneKeys', {});
+  CAND.rows.forEach(function(r){
+    var b = el('button', {type:'button', class:'cand', 'aria-pressed': String(CAND.picked === r)});
+    var top = el('div', {class:'cand-top'});
+    top.appendChild(el('span', {class:'tag'}, r.subject + ' · कक्षा ' + r.cls));
+    if (r.fromBlock) top.appendChild(el('span', {class:'tag lite'}, 'प्रखंड: ' + r.fromBlock));
+    top.appendChild(el('span', {class:'tag lite'}, 'औसत ' + r.avg));
+    if (done[candKey(S.level, S.district, r.udise, r.project === 'अन्य' ? r.projectOther : r.project)]) top.appendChild(el('span', {class:'tag ok'}, '✓ आपने अंक दिए'));
+    b.appendChild(top);
+    b.appendChild(el('div', {class:'cand-p'}, r.project === 'अन्य' ? r.projectOther : r.project));
+    b.appendChild(el('div', {class:'hint', style:'margin:2px 0 0'}, r.school + (r.student1 ? ' · ' + [r.student1, r.student2].filter(Boolean).join(', ') : '')));
+    b.addEventListener('click', function(){ pickCandidate(r); });
+    box.appendChild(b);
+  });
+  var m = el('button', {type:'button', class:'cand manual', 'aria-pressed': String(CAND.manual)}, '✎ प्रोजेक्ट सूची में नहीं है: विवरण स्वयं भरें');
+  m.addEventListener('click', function(){
+    CAND.picked = null; CAND.manual = true; clearProjectFields(); renderStep3();
+    setTimeout(function(){ $('manualWrap').scrollIntoView({behavior:'smooth', block:'start'}); }, 100);
+  });
+  box.appendChild(m);
+}
+function pickCandidate(r){
+  CAND.picked = r; CAND.manual = false;
+  var list = (CONFIG.projects[r.subject] || {})[String(r.cls)] || [];
+  S.subject = r.subject; S.cls = String(r.cls);
+  var name = r.project === 'अन्य' ? r.projectOther : r.project;
+  S.project = list.indexOf(name) >= 0 ? name : 'अन्य';
+  $('projectOther').value = S.project === 'अन्य' ? name : '';
+  $('school').value = r.school || ''; $('udise').value = r.udise || '';
+  $('student1').value = r.student1 || ''; $('student2').value = r.student2 || ''; $('teacher').value = r.teacher || '';
+  renderPicked(); renderStep3(); persist(); updateProgress();
+  setTimeout(function(){ $('pickedCard').scrollIntoView({behavior:'smooth', block:'center'}); }, 100);
+}
+function renderPicked(){
+  var r = CAND.picked, body = $('pickedBody'); body.textContent = '';
+  if (!r) return;
+  var dl = el('dl');
+  [['विषय / कक्षा', r.subject + ' · कक्षा ' + r.cls], ['प्रोजेक्ट', r.project === 'अन्य' ? r.projectOther : r.project],
+   ['विद्यालय', r.school + ' (UDISE ' + r.udise + ')'], ['विद्यार्थी', [r.student1, r.student2].filter(Boolean).join(', ') || '-'],
+   ['शिक्षक', r.teacher || '-'], ['पिछले स्तर पर', (r.fromBlock ? 'प्रखंड ' + r.fromBlock + ' · ' : '') + 'औसत ' + r.avg + ' (' + r.n + ' मूल्यांकनकर्ता)']
+  ].forEach(function(x){ dl.appendChild(el('dt', null, x[0])); dl.appendChild(el('dd', null, x[1])); });
+  body.appendChild(dl);
+}
+$('changePick').addEventListener('click', function(){
+  CAND.picked = null; clearProjectFields(); renderStep3();
+  setTimeout(function(){ $('candWrap').scrollIntoView({behavior:'smooth', block:'start'}); }, 100);
+});
 
 /* ---------- step 4: rubric ---------- */
 CONFIG.rules.forEach(function(r){ $('rulesList').appendChild(el('li', null, r)); });
@@ -605,9 +812,11 @@ function collect(){
   if (!p.level) return [null, 'मेला स्तर चुनें।', 'levelChips'];
   if (!p.district) return [null, p.level==='राज्य' ? 'प्रोजेक्ट का जिला चुनें।' : 'जिला चुनें।', 'district'];
   if (p.level==='प्रखंड' && !p.block) return [null, 'प्रखंड चुनें।', 'block'];
+  if (stepMode()==='cand' && !CAND.picked && !CAND.manual) return [null, 'सूची से चयनित प्रोजेक्ट चुनें, या "सूची में नहीं" चुनकर विवरण भरें।', 'candWrap'];
   if (!p.subject || !p.cls) return [null, 'विषय और कक्षा चुनें।', 'subjectChips'];
   if (!p.project) return [null, 'प्रोजेक्ट चुनें।', 'project'];
   if (p.project==='अन्य' && !p.projectOther) return [null, 'प्रोजेक्ट का नाम लिखें।', 'projectOther'];
+  if (stepMode()==='block' && !SP.manual && !p.udise) return [null, 'संकुल और विद्यालय सूची से चुनें।', SP.crc ? 'schoolSel' : 'crc'];
   if (!p.school) return [null, 'विद्यालय का नाम भरें।', 'school'];
   if (!/^\d{11}$/.test(p.udise)) return [null, 'सही 11 अंकों का UDISE कोड भरें।', 'udise'];
   if (!p.student1) return [null, 'कम से कम एक विद्यार्थी का नाम भरें।', 'student1'];
@@ -634,6 +843,7 @@ $('submitBtn').addEventListener('click', function(){
   });
 });
 function showDone(total, queued, p){
+  var dk = LS.get('doneKeys', {}); dk[candKey(p.level, p.district, p.udise, p.project === 'अन्य' ? p.projectOther : p.project)] = 1; LS.set('doneKeys', dk);
   $('formView').classList.add('hidden'); $('bar').classList.add('hidden'); $('doneView').classList.remove('hidden');
   $('okmark').classList.toggle('wait', queued);
   $('doneTotal').textContent = ''; $('doneTotal').appendChild(document.createTextNode(String(total)));
@@ -647,9 +857,11 @@ $('nextBtn').addEventListener('click', function(){
   S.project=''; S.scores=[null,null,null,null,null,null,null];
   ['projectOther','school','udise','student1','student2','teacher','remarks'].forEach(function(id){ $(id).value=''; });
   $('coi').checked = false;
-  renderProjects(); CONFIG.criteria.forEach(function(c,i){ paintCrit(i); }); updateTotal();
+  CAND.picked = null; CAND.manual = false; SP.manual = false;
+  renderStep3(); CONFIG.criteria.forEach(function(c,i){ paintCrit(i); }); updateTotal();
   $('doneView').classList.add('hidden'); $('formView').classList.remove('hidden'); $('bar').classList.remove('hidden');
-  $('project').scrollIntoView({behavior:'smooth', block:'center'});
+  var target = stepMode() === 'cand' ? 'candWrap' : 'project';
+  setTimeout(function(){ $(target).scrollIntoView({behavior:'smooth', block:'center'}); }, 100);
 });
 function renderQueue(){
   var q = LS.get('queue', []);
@@ -793,7 +1005,7 @@ $('csvBtn').addEventListener('click', function(){
 });
 
 /* ---------- start ---------- */
-renderLevel(); renderBlocks(); renderSubject(); renderProjects(); buildRubric(); updateTotal(); renderQueue(); flushQueue();
+renderLevel(); renderBlocks(); renderStep3(); buildRubric(); updateTotal(); renderQueue(); flushQueue();
 })();
 </script>
 </body>
